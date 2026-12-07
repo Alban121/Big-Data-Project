@@ -5,7 +5,7 @@ Big Data Frameworks final project, ECE Paris, ING4, fall 2026.
 ## Authors
 
 - FIÉVET Paul
-- TODO: LASTNAME Alban
+- DECHIROT Alban
 
 ## Prerequisites
 
@@ -33,8 +33,8 @@ The ECB raised its key interest rates from July 2022 to September 2023. Did the 
 
 Bucket: `s3://<namespace>/` (TODO)
 
-- Raw data: `raw/insee/defaillances/`, `raw/insee/creations/`, `raw/bdf/`, `raw/ecb/`
-- Processed data: `silver/`, `gold/`
+- Raw data (bronze layer): `bronze/insee/defaillances/`, `bronze/insee/creations/`, `bronze/bdf/`, `bronze/ecb/`
+- Processed data: `silver/` (cleaned and typed series), `gold/` (department × quarter table joined with the rates)
 
 ## Reproduction
 
