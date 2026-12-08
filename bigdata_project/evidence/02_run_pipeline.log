@@ -1,0 +1,59 @@
+### 2026-12-08 21:11:46 | namespace=user-a-dechirot-ece | bucket=user-a-dechirot-ece
+WARNING: Using incubator modules: jdk.incubator.vector
+/opt/spark/python/lib/pyspark.zip/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+
+===== QUALITE DES DONNEES =====
+01_lignes_brutes                                 21637
+02a_doublons_exacts_bruts                          812
+02b_lignes_parcelles_redondantes                 13443
+03_lignes_hors_vente                               176
+04_lignes_sans_prix                                 64
+05_lignes_dependance_terrain_local_pro            4764
+06_mutations_multi_logements_exclues               197
+07_ventes_surface_absente_ou_lt_9m2                  0
+08_ventes_prix_m2_aberrant                          56
+09_ventes_silver                                  1834
+
+===== GOLD : département 23 =====
++-----------+---------+--------------+-------------+---------------+
+|type_local |nb_ventes|prix_m2_median|prix_m2_moyen|surface_mediane|
++-----------+---------+--------------+-------------+---------------+
+|Appartement|100      |779.42        |909.71       |65.0           |
+|Maison     |1734     |857.14        |958.92       |85.5           |
++-----------+---------+--------------+-------------+---------------+
+
+===== GOLD : top 10 communes (prix médian au m²) =====
++------------+----------------------------+----------+---------+--------------+-------------+---------------+
+|code_commune|nom_commune                 |type_local|nb_ventes|prix_m2_median|prix_m2_moyen|surface_mediane|
++------------+----------------------------+----------+---------+--------------+-------------+---------------+
+|23216       |Saint-Martin-Château        |Maison    |5        |1847.83       |1968.24      |50.0           |
+|23193       |Sainte-Feyre                |Maison    |24       |1455.56       |1399.09      |106.5          |
+|23219       |Saint-Maurice-la-Souterraine|Maison    |12       |1427.68       |1544.09      |88.0           |
+|23206       |Saint-Laurent               |Maison    |7        |1340.5        |1267.81      |121.0          |
+|23052       |La Chapelle-Taillefert      |Maison    |7        |1329.79       |1194.67      |94.0           |
+|23180       |Saint-Amand                 |Maison    |5        |1264.37       |1299.83      |87.0           |
+|23176       |La Souterraine              |Maison    |46       |1260.96       |1217.27      |81.5           |
+|23024       |Blessac                     |Maison    |5        |1250.0        |1046.17      |95.0           |
+|23213       |Saint-Marien                |Maison    |7        |1220.0        |1328.9       |65.0           |
+|23195       |Saint-Fiel                  |Maison    |11       |1214.29       |1120.9       |79.0           |
++------------+----------------------------+----------+---------+--------------+-------------+---------------+
+only showing top 10 rows
+communes x type retenues (>= 5 ventes) : 135
+### 2026-12-08 21:12:56 | verification independante DuckDB
+lignes gold DuckDB : 135 | lignes gold Spark : 135 | écarts : 0
+┌──────────────┬────────────┬───────────┬────────────────┐
+│ code_commune │ type_local │ nb_ventes │ prix_m2_median │
+│   varchar    │  varchar   │   int64   │     double     │
+├──────────────┼────────────┼───────────┼────────────────┤
+│ 23216        │ Maison     │         5 │        1847.83 │
+│ 23193        │ Maison     │        24 │        1455.56 │
+│ 23219        │ Maison     │        12 │        1427.67 │
+│ 23206        │ Maison     │         7 │         1340.5 │
+│ 23052        │ Maison     │         7 │        1329.79 │
+└──────────────┴────────────┴───────────┴────────────────┘
+
+VERIFICATION OK : DuckDB et Spark donnent les mêmes résultats
