@@ -1,0 +1,92 @@
+
+### 1. Repartition des natures de mutation
+┌────────────────────────────────────┬────────┐
+│          nature_mutation           │ lignes │
+│              varchar               │ int64  │
+├────────────────────────────────────┼────────┤
+│ Vente                              │  20788 │
+│ Echange                            │    752 │
+│ Adjudication                       │     78 │
+│ Vente en l'état futur d'achèvement │     12 │
+│ Vente terrain à bâtir              │      7 │
+└────────────────────────────────────┴────────┘
+
+
+### 2. Repartition des types de local (vide = terrain nu)
+┌──────────────────────────────────────────┬────────┐
+│                type_local                │ lignes │
+│                 varchar                  │ int64  │
+├──────────────────────────────────────────┼────────┤
+│ (vide)                                   │  16611 │
+│ Maison                                   │   2370 │
+│ Dépendance                               │   1971 │
+│ Appartement                              │    397 │
+│ Local industriel. commercial ou assimilé │    288 │
+└──────────────────────────────────────────┴────────┘
+
+
+### 3. Doublons exacts
+┌─────────────────┐
+│ doublons_exacts │
+│      int64      │
+├─────────────────┤
+│             812 │
+└─────────────────┘
+
+
+### 4. Mutations sur plusieurs lignes (prix total repete)
+┌───────────┬────────────────────────┬─────────────────────────┐
+│ mutations │ mutations_multi_lignes │ max_lignes_par_mutation │
+│   int64   │         int128         │          int64          │
+├───────────┼────────────────────────┼─────────────────────────┤
+│      4410 │                   3252 │                     144 │
+└───────────┴────────────────────────┴─────────────────────────┘
+
+
+### 5. Exemple : la mutation avec le plus de lignes
+┌─────────────┬────────────┬─────────────────┬─────────────────────┬────────────────┐
+│ id_mutation │ type_local │ valeur_fonciere │ surface_reelle_bati │  id_parcelle   │
+│   varchar   │  varchar   │     varchar     │       varchar       │    varchar     │
+├─────────────┼────────────┼─────────────────┼─────────────────────┼────────────────┤
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0001 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0001 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0002 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0002 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0003 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0003 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0004 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0004 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0005 │
+│ 2024-239313 │ NULL       │ 1511423         │ NULL                │ 23077000BW0005 │
+└─────────────┴────────────┴─────────────────┴─────────────────────┴────────────────┘
+  10 rows                                                                 5 columns
+
+
+### 6. Logements sans prix ou sans surface
+┌─────────────┬───────────┬───────────────────────────┐
+│ type_local  │ sans_prix │ surface_absente_ou_lt_9m2 │
+│   varchar   │   int64   │           int64           │
+├─────────────┼───────────┼───────────────────────────┤
+│ Maison      │        16 │                         0 │
+│ Appartement │         5 │                         1 │
+└─────────────┴───────────┴───────────────────────────┘
+
+
+### 7. Exemples de prix au m2 aberrants (< 100 ou > 10 000 EUR/m2)
+┌─────────────┬───────────────────────────┬─────────────┬─────────────────┬─────────────────────┬─────────┐
+│ id_mutation │        nom_commune        │ type_local  │ valeur_fonciere │ surface_reelle_bati │ prix_m2 │
+│   varchar   │          varchar          │   varchar   │     varchar     │       varchar       │ double  │
+├─────────────┼───────────────────────────┼─────────────┼─────────────────┼─────────────────────┼─────────┤
+│ 2024-238255 │ Saint-Agnant-de-Versillat │ Maison      │ 17              │ 157                 │     0.0 │
+│ 2024-237816 │ Malleret-Boussac          │ Maison      │ 1               │ 26                  │     0.0 │
+│ 2024-236975 │ Saint-Dizier-Masbaraud    │ Maison      │ 1               │ 150                 │     0.0 │
+│ 2024-239733 │ Mourioux-Vieilleville     │ Maison      │ 50              │ 56                  │     1.0 │
+│ 2024-236265 │ Bourganeuf                │ Appartement │ 200             │ 150                 │     1.0 │
+│ 2024-236452 │ Fursac                    │ Maison      │ 100             │ 157                 │     1.0 │
+│ 2024-236452 │ Fursac                    │ Maison      │ 100             │ 157                 │     1.0 │
+│ 2024-236452 │ Fursac                    │ Maison      │ 100             │ 157                 │     1.0 │
+│ 2024-239903 │ Le Bourg-d'Hem            │ Maison      │ 300             │ 56                  │     5.0 │
+│ 2024-240418 │ La Celle-Dunoise          │ Maison      │ 200             │ 33                  │     6.0 │
+└─────────────┴───────────────────────────┴─────────────┴─────────────────┴─────────────────────┴─────────┘
+  10 rows                                                                                       6 columns
+
