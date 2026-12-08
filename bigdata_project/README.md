@@ -53,7 +53,7 @@ cd bigdata_project
 mkdir -p data && cd data
 curl -sSfL -o dvf_2024_23.csv.gz https://files.data.gouv.fr/geo-dvf/latest/csv/2024/departements/23.csv.gz
 gunzip -kf dvf_2024_23.csv.gz
-aws s3 --profile default cp dvf_2024_23.csv "s3://$LAB_BUCKET_NAME/bigdata_project/bronze/dvf/2024/dvf_2024_23.csv"
+aws s3 cp dvf_2024_23.csv "s3://$LAB_BUCKET_NAME/bigdata_project/bronze/dvf/2024/dvf_2024_23.csv"
 cd ..
 
 # 2. Spark processing (bronze -> silver -> gold), then independent DuckDB verification
@@ -61,7 +61,7 @@ chmod +x src/run_pipeline.sh
 ./src/run_pipeline.sh
 
 # 3. Check the bucket content
-aws s3 --profile default ls "s3://$LAB_BUCKET_NAME/bigdata_project/" --recursive --human-readable
+aws s3 ls "s3://$LAB_BUCKET_NAME/bigdata_project/" --recursive --human-readable
 ```
 
 **Restart**: every write uses `overwrite` mode, so the pipeline is idempotent. On failure, simply run `./src/run_pipeline.sh` again. If S3 returns `ExpiredToken` / `403`, the temporary credentials have expired: copy the new ones from Onyxia (*My account → Storage connection*) or restart the service, then rerun.

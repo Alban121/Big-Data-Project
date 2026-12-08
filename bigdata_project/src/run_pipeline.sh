@@ -7,8 +7,11 @@ BUCKET="${LAB_BUCKET_NAME:-user-a-dechirot-ece}"
 PREFIX="bigdata_project"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Les credentials Onyxia sont temporaires : on reprend ceux du profil AWS (la reference)
-eval "$(aws configure export-credentials --profile default --format env)"
+# Si un profil AWS "default" existe (identifiants rafraichis a la main), on l'utilise ;
+# sinon on garde les variables AWS_* injectees par Onyxia au demarrage du service.
+if aws configure list-profiles 2>/dev/null | grep -qx default; then
+    eval "$(aws configure export-credentials --profile default --format env)"
+fi
 
 echo "### $(date '+%Y-%m-%d %H:%M:%S') | namespace=${KUBERNETES_NAMESPACE:-?} | bucket=$BUCKET"
 
