@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local data: the data lives in the S3 bucket, not in Git
+data/
+*.csv.zip
+*.duckdb
+*.duckdb.wal
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
