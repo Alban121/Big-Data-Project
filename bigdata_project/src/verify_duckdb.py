@@ -57,7 +57,7 @@ SELECT coalesce(a.code_commune, s.code_commune) AS code_commune,
        a.prix_m2_median AS median_duckdb, s.prix_m2_median AS median_spark
 FROM attendu a FULL OUTER JOIN spark s USING (code_commune, type_local)
 WHERE a.nb_ventes IS DISTINCT FROM s.nb_ventes
-   OR abs(a.prix_m2_median - s.prix_m2_median) > 0.01
+   OR abs(a.prix_m2_median - s.prix_m2_median) > 0.01 + 1e-9  -- tolerance d un centime (arrondi entre moteurs)
    OR a.prix_m2_median IS NULL OR s.prix_m2_median IS NULL
 """)
 
