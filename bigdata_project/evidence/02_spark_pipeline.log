@@ -1,4 +1,4 @@
-### 2026-12-08 21:11:46 | namespace=user-a-dechirot-ece | bucket=user-a-dechirot-ece
+### 2026-12-09 22:05:50 | namespace=user-a-dechirot-ece | bucket=user-a-dechirot-ece
 WARNING: Using incubator modules: jdk.incubator.vector
 /opt/spark/python/lib/pyspark.zip/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
 Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
@@ -8,8 +8,7 @@ SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further detail
 
 ===== QUALITE DES DONNEES =====
 01_lignes_brutes                                 21637
-02a_doublons_exacts_bruts                          812
-02b_lignes_parcelles_redondantes                 13443
+02_doublons_exacts_supprimes                     14255
 03_lignes_hors_vente                               176
 04_lignes_sans_prix                                 64
 05_lignes_dependance_terrain_local_pro            4764
@@ -43,7 +42,7 @@ SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further detail
 +------------+----------------------------+----------+---------+--------------+-------------+---------------+
 only showing top 10 rows
 communes x type retenues (>= 5 ventes) : 135
-### 2026-12-08 21:12:56 | verification independante DuckDB
+### 2026-12-09 22:06:57 | verification independante DuckDB
 lignes gold DuckDB : 135 | lignes gold Spark : 135 | écarts : 0
 ┌──────────────┬────────────┬───────────┬────────────────┐
 │ code_commune │ type_local │ nb_ventes │ prix_m2_median │
