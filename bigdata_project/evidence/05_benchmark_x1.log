@@ -1,0 +1,9 @@
+### 2026-12-09 15:31:31 UTC | namespace=user-p-fievet-ece | benchmark x1 | cpus=24
+RESULT engine=duckdb parallelism=2 startup_s=0.37 runs_s=[0.74, 0.56, 0.56] best_s=0.56 median_s=0.56 gold_rows=135
+TOTAL duckdb wall_s=2.67
+RESULT engine=spark parallelism=2 startup_s=14.46 runs_s=[17.45, 3.64, 2.79] best_s=2.79 median_s=3.64 gold_rows=135
+TOTAL spark_local_all wall_s=45.18
+RESULT engine=spark parallelism=1 startup_s=7.94 runs_s=[16.68, 3.53, 2.85] best_s=2.85 median_s=3.53 gold_rows=135
+TOTAL spark_local_1 wall_s=37.65
+CHECK duckdb vs spark local[*]: rows 135 / 135, differences 0
+CHECK duckdb vs spark local[1]: rows 135 / 135, differences 0

@@ -1,0 +1,11 @@
+data/dvf_x100.csv: 100 x 21637 = 2163700 rows
+-rw-r--r-- 1 onyxia users 352M Dec  9 15:41 data/dvf_x100.csv
+### 2026-12-09 15:41:39 UTC | namespace=user-p-fievet-ece | benchmark x100 | cpus=24
+RESULT engine=duckdb parallelism=2 startup_s=0.33 runs_s=[4.29, 3.98, 3.94] best_s=3.94 median_s=3.98 gold_rows=248
+TOTAL duckdb wall_s=12.98
+RESULT engine=spark parallelism=2 startup_s=8.11 runs_s=[33.67, 13.8, 11.05] best_s=11.05 median_s=13.80 gold_rows=248
+TOTAL spark_local_all wall_s=73.73
+RESULT engine=spark parallelism=1 startup_s=8.60 runs_s=[26.38, 12.51, 10.63] best_s=10.63 median_s=12.51 gold_rows=248
+TOTAL spark_local_1 wall_s=64.98
+CHECK duckdb vs spark local[*]: rows 248 / 248, differences 0
+CHECK duckdb vs spark local[1]: rows 248 / 248, differences 0
