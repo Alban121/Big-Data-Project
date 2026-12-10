@@ -55,6 +55,7 @@ curl -sSfL -o dvf_2024_23.csv.gz https://files.data.gouv.fr/geo-dvf/latest/csv/2
 gunzip -kf dvf_2024_23.csv.gz
 aws s3 cp dvf_2024_23.csv "s3://$LAB_BUCKET_NAME/bigdata_project/bronze/dvf/2024/dvf_2024_23.csv"
 cd ..
+# (alternative for step 1: run the ingestion as a Kubernetes Job, see k8s/README.md)
 
 # 2. Spark processing (bronze -> silver -> gold), then independent DuckDB verification
 chmod +x src/run_pipeline.sh
@@ -64,6 +65,6 @@ chmod +x src/run_pipeline.sh
 aws s3 ls "s3://$LAB_BUCKET_NAME/bigdata_project/" --recursive --human-readable
 ```
 
-**Restart**: every write uses `overwrite` mode, so the pipeline is idempotent. On failure, simply run `./src/run_pipeline.sh` again. If S3 returns `ExpiredToken` / `403`, the temporary credentials have expired: copy the new ones from Onyxia (*My account → Storage connection*) or restart the service, then rerun.
+**Restart**: every write uses `overwrite` mode, so the pipeline is idempotent. On failure, simply run `./src/run_pipeline.sh` again. If S3 returns `ExpiredToken`, `403` or `InvalidAccessKeyId`, the temporary Onyxia credentials have expired (they last a few hours): restart the vscode-pyspark service, which gets new ones at start, then rerun. If the new service stays pending because of the namespace quota, delete the old service first (`helm list` shows hidden failed releases).
 
-**Expected output** (run of 2026-12-09, about 1 min 12 s): the data quality report (21,637 raw rows → 1,834 clean sales), the département-level gold table (median price: houses 857.14 €/m², apartments 779.42 €/m²), 135 municipality × type rows (≥ 5 sales), then `lignes gold DuckDB : 135 | lignes gold Spark : 135 | écarts : 0` and `VERIFICATION OK`. Execution screenshots and logs are in `evidence/` (02 = Spark pipeline, 03 = DuckDB verification, 05–06 = Spark vs DuckDB benchmark, 07 = reproduction by the second team member).
+**Expected output** (run of 2026-12-09, about 1 min 12 s): the data quality report (21,637 raw rows → 1,834 clean sales), the département-level gold table (median price: houses 857.14 €/m², apartments 779.42 €/m²), 135 municipality × type rows (≥ 5 sales), then `lignes gold DuckDB : 135 | lignes gold Spark : 135 | écarts : 0` and `VERIFICATION OK`. Execution screenshots and logs are in `evidence/`: 00 = workflow diagram, 01 = bronze in S3, 02 = Spark pipeline, 03 = DuckDB verification, 04 = bronze/silver/gold in S3, 05–06b = Spark vs DuckDB benchmark (real file, 100× file, medians check), 07a–c = reproduction by the second team member in his own namespace, 08 = Kubernetes ingestion job.
