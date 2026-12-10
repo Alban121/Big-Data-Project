@@ -1,0 +1,95 @@
+# Kubernetes Job: ingestion of the DVF CSV into the bronze layer of the S3 bucket.
+#
+#   1. init container "download" (curlimages/curl): downloads the gzip file from data.gouv.fr
+#      and unzips it into a shared emptyDir volume
+#   2. container "upload" (amazon/aws-cli): copies the CSV to s3://<bucket>/bigdata_project/bronze/
+#      and lists the bronze prefix
+#
+# Prerequisites (created by hand, never committed): ConfigMap "dvf-ingest-config" and
+# Secret "dvf-s3-credentials". The commands are in k8s/README.md.
+#
+#   kubectl apply -f k8s/ingest-job.yaml
+#   kubectl wait --for=condition=complete job/dvf-ingest --timeout=300s
+#   kubectl logs job/dvf-ingest --all-containers --prefix
+#
+# The Job is not idempotent by name: delete it before running it again
+# (kubectl delete job dvf-ingest). The upload itself overwrites the same S3 object.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dvf-ingest
+  labels:
+    app: bigdata-project
+    step: bronze-ingestion
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: bigdata-project
+        step: bronze-ingestion
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 100Mi
+      initContainers:
+        - name: download
+          image: curlimages/curl:8.11.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              echo "### $(date -u '+%Y-%m-%d %H:%M:%S UTC') | download $DVF_URL"
+              curl -sSfL -o /data/dvf.csv.gz "$DVF_URL"
+              gunzip -f /data/dvf.csv.gz
+              ls -l /data/dvf.csv
+              echo "lines: $(wc -l < /data/dvf.csv)"
+          envFrom:
+            - configMapRef:
+                name: dvf-ingest-config
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          # Small requests: the namespace ResourceQuota is shared with the VS Code service
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      containers:
+        - name: upload
+          image: amazon/aws-cli:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              TARGET="s3://$LAB_BUCKET_NAME/bigdata_project/bronze/dvf/2024/dvf_2024_23.csv"
+              echo "### $(date -u '+%Y-%m-%d %H:%M:%S UTC') | namespace=$POD_NAMESPACE | upload to $TARGET"
+              aws s3 cp /data/dvf.csv "$TARGET"
+              aws s3 ls "s3://$LAB_BUCKET_NAME/bigdata_project/bronze/" --recursive --human-readable
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          envFrom:
+            - configMapRef:
+                name: dvf-ingest-config      # LAB_BUCKET_NAME, AWS_ENDPOINT_URL, AWS_DEFAULT_REGION, DVF_URL
+            - secretRef:
+                name: dvf-s3-credentials     # AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
