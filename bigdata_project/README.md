@@ -21,7 +21,7 @@ Group 06 (Gr06)
 | URL | https://files.data.gouv.fr/geo-dvf/latest/csv/2024/departements/23.csv.gz ([data.gouv.fr page](https://www.data.gouv.fr/datasets/5cc1b94a634f4165e96436c1)) |
 | License | Licence Ouverte / Open Licence 2.0 (Etalab) |
 | Download date | 2026-12-07 |
-| Size | 3.5 MB (uncompressed CSV), 21,637 rows + header, 40 columns |
+| Size | 3.6 MB (3,599,654 bytes, uncompressed CSV), 21,637 rows + header, 40 columns |
 
 ## Problem statement
 
