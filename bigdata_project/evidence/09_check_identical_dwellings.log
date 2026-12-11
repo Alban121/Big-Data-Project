@@ -1,0 +1,8 @@
+### 2026-12-11 17:28:58 UTC | namespace=user-a-dechirot-ece | check identical dwellings
+┌────────────┬────────────────┐
+│ type_local │ affected_sales │
+│  varchar   │     int64      │
+├────────────┼────────────────┤
+│ Maison     │              3 │
+└────────────┴────────────────┘
+
